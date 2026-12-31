@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#101115"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>مسار</title>
+<meta name="claude:search" content="مسار: متتبّع يومي للمهام على الهاتف. دائرة تمتلئ مع كل مهمة منجزة، مع تسجيل وقت الاستيقاظ ووقت النوم ومراجعة الأيام السابقة.">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#101115;--card:#1a1c23;--ink:#f4f4f6;--mute:#8d92a6;--line:#2c2f3a;--a:#e6bc63;--b:#2ecc9a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Alexandria,Tahoma,sans-serif;font-weight:300}
+main{max-width:440px;margin:auto;padding:16px}
+header{display:flex;align-items:center;gap:10px}
+h1{margin:0;font-size:26px;font-weight:700}
+h2{font-size:16px;font-weight:500;margin:24px 0 8px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;min-height:44px}
+:focus-visible{outline:3px solid var(--b)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.nav button{font-size:28px;width:48px}
+.nav button:disabled{opacity:.25}
+.ring{position:relative;width:230px;margin:8px auto}
+.ring svg{width:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:16}
+#arc{stroke:url(#g);stroke-linecap:round;transition:stroke-dashoffset .6s}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#pct{font-size:44px;font-weight:700}
+small,#count{color:var(--mute)}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 12px;margin-bottom:8px}
+.row label{flex:1;display:flex;align-items:center;gap:12px;min-height:44px}
+.row input[type=checkbox]{width:24px;height:24px;accent-color:var(--a)}
+.done span{text-decoration:line-through;color:var(--mute)}
+.row input[type=time],#new{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px}
+.now{color:var(--a);font-weight:500}
+form{display:flex;gap:8px}
+#new{flex:1;min-width:0;background:var(--card)}
+.add{background:var(--a);color:var(--bg);border-radius:10px;padding:0 18px;font-weight:500}
+#week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+#week button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;padding:4px 0}
+#week i{width:32px;height:32px;border-radius:50%;background:conic-gradient(var(--a) var(--p),var(--line) 0);mask:radial-gradient(circle,#0000 9px,#000 10px)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats p{margin:0;background:var(--card);border-radius:12px;padding:10px;text-align:center;font-size:12px;color:var(--mute)}.stats b{display:block;font-size:24px}
+.stats p:nth-child(1) b{color:#2ecc9a}.stats p:nth-child(2) b{color:#3baac9}.stats p:nth-child(3) b{color:#e6bc63}.stats p:nth-child(4) b{color:#e8895a}
+#months,#cal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#cal{grid-template-columns:repeat(7,1fr);gap:3px;margin:10px 0}
+#months button{background:var(--card);border-radius:12px;padding:6px}#months .on{outline:2px solid var(--a)}#months small{display:block;color:#e8895a}
+#cal button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:3px solid var(--c);font-size:12px}#cal button.ok{background:var(--c);color:#101115}#cal button:disabled{opacity:.3}
+#habits p{display:flex;justify-content:space-between;gap:8px;margin:0;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg width="48" height="48" viewBox="0 0 64 64" role="img" aria-label="شعار مسار"><rect width="64" height="64" rx="18" fill="#1a1c23"/><path d="M14 48C14 32 50 44 46 27C43 17 26 22 27 31" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="14" r="7" fill="#e6bc63"/></svg>
+<div><h1>مسار</h1><small>خطوة صغيرة كل يوم تصنع فرقاً كبيراً</small></div>
+</header>
+<div class="nav"><button id="prev" aria-label="اليوم السابق">›</button><b id="date"></b><button id="next" aria-label="اليوم التالي">‹</button></div>
+<div class="ring">
+<svg viewBox="0 0 200 200"><defs><linearGradient id="g"><stop stop-color="#2ecc9a"/><stop offset="1" stop-color="#e6bc63"/></linearGradient></defs><circle cx="100" cy="100" r="88" style="stroke:var(--line)"/><circle id="arc" cx="100" cy="100" r="88" pathLength="100" stroke-dasharray="100"/></svg>
+<div><span id="pct"></span><small id="count"></small></div>
+</div>
+<h2>استيقظت</h2>
+<div class="row"><input type="time" id="wake" aria-label="وقت الاستيقاظ"><button class="now" data-t="wake">الآن</button></div>
+<h2>مهام اليوم</h2>
+<div id="tasks"></div>
+<form id="f"><input id="new" placeholder="مهمة جديدة" aria-label="مهمة جديدة"><button class="add">أضيفي</button></form>
+<h2>نمت</h2>
+<div class="row"><input type="time" id="sleep" aria-label="وقت النوم"><button class="now" data-t="sleep">الآن</button><small id="dur"></small></div>
+<h2>تحدي 2027</h2><div class="stats" id="ys"></div>
+<h2>الشهور</h2><div id="months"></div>
+<h2 id="mname"></h2><div class="stats" id="ms"></div><div id="cal"></div><div id="habits"></div>
+<p><small id="msg">بياناتك محفوظة في هذا المتصفح فقط.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const DEF=["الاستيقاظ باكراً", "الصلوات الخمس", "قراءة جزء كامل من القرآن", "الدراسة ساعتان (مجال الكهرباء)", "تعلم الإنجليزية والفرنسية", "شرب الماء جيداً", "30 دقيقة من الهدوء", "التقليل من استعمال الهاتف", "قراءة قصة أو كتاب", "تقليل الحلويات والسكريات", "النوم باكراً", "التدرب الرياضي (3 مرات أسبوعياً)", "غسل الوجه وفرش الأسنان", "سنن الشفع والوتر"];
+let S={v:2,list:DEF.slice(),days:{}};
+try{const x=JSON.parse(localStorage.getItem('masar'));if(x){if(!x.v){x.v=2;x.list=DEF.slice()}S=x}}catch(e){}
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+// اليوم يبدأ الساعة 4 صباحًا حتى يُحسب السهر على اليوم نفسه
+const today=()=>{const d=new Date(Date.now()-144e5);d.setHours(12,0,0,0);return d};
+const shift=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+let cur=today(),last=key(cur);
+const save=()=>{try{localStorage.setItem('masar',JSON.stringify(S))}catch(e){$('msg').textContent='تعذّر الحفظ في هذا المتصفح.'}};
+// كل يوم يحتفظ بقائمة مهامه
+const day=()=>{const k=key(cur);const d=S.days[k]||{done:[]};if(!d.list||k===key(today()))d.list=S.list.slice();return d};
+const put=d=>{S.days[key(cur)]=d;save();draw()};
+const pct=d=>d&&d.list&&d.list.length?Math.round(d.list.filter(t=>d.done.includes(t)).length/d.list.length*100):0;
+function draw(){
+const d=day(),p=pct(d),isToday=key(cur)===key(today());
+$('date').textContent=(isToday?'اليوم، ':'')+cur.toLocaleDateString('ar-MA',{weekday:'long',day:'numeric',month:'long'});
+$('next').disabled=isToday;
+$('pct').textContent=p+'%';
+$('arc').style.strokeDashoffset=100-p;$('arc').style.opacity=p?1:0;
+$('count').textContent=p===100?'أحسنتِ، اكتمل يومك':d.list.filter(t=>d.done.includes(t)).length+' من '+d.list.length;
+$('tasks').replaceChildren(...d.list.map(t=>{
+const r=document.createElement('div'),l=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span');
+r.className='row'+(d.done.includes(t)?' done':'');c.type='checkbox';c.checked=d.done.includes(t);s.textContent=t;
+c.onchange=()=>{d.done=c.checked?[...d.done,t]:d.done.filter(x=>x!==t);put(d)};
+l.append(c,s);r.append(l);
+if(isToday){const b=document.createElement('button');b.textContent='✕';b.ariaLabel='حذف '+t;
+b.onclick=()=>{if(b.textContent==='✕'){b.textContent='احذفي؟';return}S.list=S.list.filter(x=>x!==t);d.list=S.list.slice();put(d)};r.append(b)}
+return r}));
+$('f').hidden=!isToday;
+$('wake').value=d.wake||'';$('sleep').value=d.sleep||'';
+let h='';
+if(d.wake&&d.sleep){const m=s=>+s.slice(0,2)*60+ +s.slice(3);const n=(m(d.sleep)-m(d.wake)+1440)%1440;h='كنتِ مستيقظة '+Math.floor(n/60)+' س و'+n%60+' د'}
+$('dur').textContent=h;
+year();
+}
+const MN=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+let mon=0;
+const cnt=d=>d&&d.list?d.list.filter(t=>d.done.includes(t)).length:0;
+const mins=s=>+s.slice(0,2)*60+ +s.slice(3);
+const stats=(id,a)=>$(id).innerHTML=a.map(([n,v])=>'<p>'+n+'<b>'+v+'</b></p>').join('');
+const dates=m=>Array.from({length:new Date(2027,m+1,0).getDate()},(_,i)=>new Date(2027,m,i+1,12));
+const rate=m=>{let a=0,b=0;for(const x of dates(m)){const d=S.days[key(x)];a+=cnt(d);b+=d&&d.list?d.list.length:S.list.length}return b?Math.round(a/b*100):0};
+function year(){
+const t=key(today());let run=0,best=0,ok=0,now=0;
+for(let m=0;m<12;m++)for(const x of dates(m)){const k=key(x);if(k>t)continue;
+if(pct(S.days[k])>=80){ok++;run++;best=Math.max(best,run);now=run}else if(k!==t){run=0;now=0}}
+stats('ys',[['الاستمرارية الحالية',now],['أطول سلسلة',best],['الأيام الناجحة',ok],['تقدم السنة',(ok/365*100).toFixed(1)+'%']]);
+$('months').replaceChildren(...MN.map((n,m)=>{const b=document.createElement('button');b.className=m===mon?'on':'';b.innerHTML=n+'<small>'+rate(m)+'%</small>';b.onclick=()=>{mon=m;year()};return b}));
+const ds=dates(mon),rec=ds.map(x=>S.days[key(x)]);let sum=0,n=0;
+for(const x of ds){const a=S.days[key(shift(x,-1))],b=S.days[key(x)];if(a&&a.sleep&&b&&b.wake){sum+=(mins(b.wake)-mins(a.sleep)+1440)%1440;n++}}
+$('mname').textContent=MN[mon]+' 2027';
+stats('ms',[['العادات المنجزة',rec.reduce((a,d)=>a+cnt(d),0)],['نسبة الإنجاز',rate(mon)+'%'],['الأيام الناجحة',rec.filter(d=>pct(d)>=80).length],['متوسط النوم (ساعة)',n?(sum/n/60).toFixed(1):'—']]);
+const C=['#2ecc9a','#3baac9','#e6bc63','#e8895a','#a9c75a'];
+$('cal').replaceChildren(...ds.map((x,i)=>{const b=document.createElement('button');b.textContent=i+1;b.style.setProperty('--c',C[Math.floor(i/7)]);b.className=pct(rec[i])>=80?'ok':'';b.disabled=key(x)>t;b.onclick=()=>{cur=x;draw();scrollTo(0,0)};return b}));
+$('habits').replaceChildren(...S.list.map(h=>{const p=document.createElement('p'),a=document.createElement('span'),c=document.createElement('span'),v=rec.filter(d=>d&&d.done.includes(h)).length;a.textContent=h;c.textContent=v+' ('+Math.round(v/ds.length*100)+'%)';p.append(a,c);return p}));
+}
+$('prev').onclick=()=>{cur=shift(cur,-1);draw()};
+$('next').onclick=()=>{cur=shift(cur,1);draw()};
+for(const k of ['wake','sleep'])$(k).onchange=e=>{const d=day();d[k]=e.target.value;put(d)};
+document.querySelectorAll('.now').forEach(b=>b.onclick=()=>{const d=day();d[b.dataset.t]=new Date().toTimeString().slice(0,5);put(d)});
+$('f').onsubmit=e=>{e.preventDefault();const t=$('new').value.trim();if(!t||S.list.includes(t))return;S.list.push(t);$('new').value='';put(day())};
+document.addEventListener('visibilitychange',()=>{const k=key(today());if(!document.hidden&&k!==last){last=k;cur=today();draw()}});
+draw();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+</body>
+</html>
